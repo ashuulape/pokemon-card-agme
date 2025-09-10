@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pokémon PvP Game</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Montserrat:wght@700&display=swap" rel="stylesheet">
+    <style>
+        /* --- Preloader styles --- */
+        #preloader {
+          position: fixed;
+          z-index: 99999;
+          top: 0; left: 0; right: 0; bottom: 0;
+          
+          background: rgb(0, 0, 0) url('https://raw.githubusercontent.com/PokeAPI/media/master/logo/pokeball.png') no-repeat center 40%;
+          background-size: 80px 80px;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          transition: opacity 0.3s;
+        }
+        #preloader .preloader-text {
+          margin-top: 140px;
+          color: #ffcb05;
+          font-family: 'Press Start 2P', 'Montserrat', Arial, sans-serif;
+          font-size: 1.2rem;
+          letter-spacing: 1px;
+          text-shadow: 1px 2px 0 #3b4cca, 0 0 8px #fff;
+          animation: preloader-blink 1.2s infinite;
+        }
+        @keyframes preloader-blink {
+          0%, 100% { opacity: 1; }
+          50% { opacity: 0.5; }
+        }
+        /* --- End Preloader styles --- */
+
+        html, body {
+          box-sizing: border-box;
+          width: 100%;
+          height: 100%;
+        }
+        body {
+    
+          background-size: cover;
+          min-height: 100vh;
+          margin: 0;
+          font-family: 'Montserrat', Arial, sans-serif;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+       
+        }
+        .bgimg{
+          position: fixed;
+          z-index: -1;
+        }
+        .logo, .bglogo {
+        height: 100%;
+          width: 100%;
+          position: fixed;
+ display: flex;
+ align-items: center;
+    justify-content: center;
+       
+        }
+        .bglogo {
+          z-index: -1;
+          height: 100vh;
+          width: 100vw;
+          object-fit: cover;
+          pointer-events: none;
+          user-select: none;
+          position: fixed;
+          left: 0;
+          top: 0;
+          z-index: -1;
+          background: url('https://c4.wallpaperflare.com/wallpaper/232/230/447/1920x1080-px-bit-pixel-art-pokemon-wallpaper-preview.jpg') no-repeat center center fixed;
+          background-size: cover;
+          object-fit:fill;
+          filter: blur(1px);
+        }
+        .bglogo img {
+          z-index: -2;
+          display: none;
+        }
+        .logo img {
+          width: 50vw;
+          display: flex;
+       align-items: start;
+        }
+
+        .game-container {
+          width: clamp(320px, 100%, 900px);
+          max-width: auto;
+          min-width: 90%;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 10px;
+          margin: 2rem 0 2rem 0;
+          background: rgba(76, 126, 146, 0.308);
+          border-radius: 32px;
+          box-shadow: 0 8px 32px rgba(59,76,202,0.18);
+          padding: 20px 0 20px 0;
+          min-width: auto;
+          max-width: auto;
+          border: 4px solid #3b4cca;
+          position: relative;
+        }
+        .game-container:before {
+          content: "";
+          position: absolute;
+          top: -32px;
+          left: 50%;
+          transform: translateX(-50%);
+          aspect-ratio: 3.5/5;
+          opacity: 0.13;
+          z-index: 0;
+          pointer-events: none;
+        }
+        .scoreboard {
+          display: flex;
+          gap: clamp(16px, 10vw, 120px);
+          margin-top: 1rem;
+          font-size: clamp(13px, 2vw, 21px);
+          font-family: 'Press Start 2P', 'Montserrat', Arial, sans-serif;
+          font-weight: bold;
+          color: #3b4cca;
+          letter-spacing: 1px;
+          text-shadow: 1px 2px 0 #ffcb05, 0 0 8px #fff;
+          z-index: 1;
+        }
+        .cards-container {
+          display: flex;
+          flex-direction: row;
+          flex-wrap: nowrap;
+          justify-items: center;
+          align-items: center;
+          gap: clamp(2vw, 0rem, 35px);
+          z-index: 1;
+        }
+        .maindiv{
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .cards-container > div {
+          display: flex;
+          flex-direction: column;
+          justify-items: center;
+          align-items: center;
+          gap:5px;
+          aspect-ratio: 3.5/5;
+        }
+        .flip-card {
+          width: clamp(160px, 24vw, 340px);
+          min-width: clamp(120px, 20vw, 320px);
+          max-width: clamp(192px, 30vw, 480px);
+          aspect-ratio: 3.5/5;
+          height: auto;
+          background-color: transparent;
+          perspective: 1200px;
+          cursor: pointer;
+          position: relative;
+          z-index: 1;
+          margin: 0;
+          box-sizing: border-box;
+          font-size: clamp(16px, 16vw, 64px);
+        }
+        .flip-card-inner {
+          aspect-ratio: 3.5/5;
+          position: relative;
+          width: 100%;
+          transition: transform 0.6s cubic-bezier(.4,2,.6,1);
+          transform-style: preserve-3d;
+        }
+        .flip-card.flipped .flip-card-inner {
+          transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+          aspect-ratio: 3.5/5;
+          position: absolute;
+          width: 100%;
+          height: 100%;
+          backface-visibility: hidden;
+          border-radius: 10px;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          border: 4px solid #3b4cca;
+          top: 0;
+          left: 0;
+          background-clip: padding-box;
+        }
+        .flip-card-front {
+          aspect-ratio: 3.5/5;
+          font-family: 'Press Start 2P', 'Montserrat', Arial, sans-serif;
+          font-weight: bold;
+          letter-spacing: 1px;
+          position: relative;
+          overflow: hidden;
+        }
+        .flip-card-front img {
+          position: absolute;
+          height: 100%;
+          top: 0;
+          bottom: 0;
+          background: #fff;
+        }
+        .flip-card-front:after {
+          content: "";
+          position: absolute;
+          bottom: 10px;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 60px;
+          height: 20px;
+          background: url('https://raw.githubusercontent.com/PokeAPI/media/master/logo/pokeball.png') no-repeat center/contain;
+          opacity: 0.18;
+        }
+        .flip-card-back {
+          color: #fff;
+          transform: rotateY(180deg);
+        
+          box-sizing: border-box;
+          border: 1px solid #020100;
+          font-family: 'Montserrat', Arial, sans-serif;
+          position: absolute;
+          gap: clamp(1px, 0.1vw, 4px);
+          overflow: hidden;
+          background: rgb(255, 255, 255);
+          /* The background will be set dynamically via JS for type-based coloring */
+        }
+        /* --- Experience Circle --- */
+        .exp-circle {
+          position: absolute;
+          top: 5px;
+          left: 5px;
+          z-index: 10;
+          width: auto;
+          padding:clamp(2px, 1vw, 10px);
+          font-size: clamp(8px, 1vw, 15px);
+          aspect-ratio: 5/1;
+          background: rgb(255, 255, 255);
+         
+          border-radius:15px;
+          display: flex;
+          align-items: end;
+          justify-content: center;
+          font-family: 'Press Start 2P', 'Montserrat', Arial, sans-serif;
+          font-weight: bold;
+          border: 2px solid #3b4cca;
+    color: #3b4cca;
+          box-shadow: 0 2px 8px #3b4cca33;
+          text-shadow: 0 1px 0 #fff, 0 0 6px #ffcb05aa;
+         
+          overflow: hidden;
+        
+        }
+        /* --- End Experience Circle --- */
+        .info {
+          display: flex;
+          align-items: start;
+          flex-direction: row;
+          justify-content: center;
+          gap: clamp(3px, 0.6vw, 10px);
+          flex-wrap: wrap;
+          width: 100%;
+        }
+        .pokeimg {
+          border: 1px solid rgba(255, 255, 255, 0.719);
+          width: 100%;
+          height: 40%;
+          top: -5px;
+          border-top: none;
+border-radius: 0 0 60% 60%;
+
+        }
+        .flip-card-back:before {
+          content: "";
+          position: absolute;
+          top: 10px;
+          right: 10px;
+          width: 32px;
+          height: 32px;
+          background: url('https://raw.githubusercontent.com/PokeAPI/media/master/logo/pokeball.png') no-repeat center/contain;
+          opacity: 0.12;
+        }
+        .pokemon-img {
+          margin-top: 0;
+          width: 100%;
+          overflow: hidden;
+          z-index: 0;
+          filter: drop-shadow(0 2px 8px #3b4cca55);
+          aspect-ratio: 5/3;
+          object-fit: contain;
+        }
+       
+        .flip-card {
+          font-size: clamp(12px, 2.2vw, 28px);
+        }
+        .flip-card-front,
+        .flip-card-back {
+          font-size: clamp(12px, 2vw, 24px);
+        }
+        .pokemon-name {
+          font-size: clamp(16px, 2.5vw, 32px);
+          font-family: 'Press Start 2P', 'Montserrat', Arial, sans-serif;
+          font-weight: bold;
+          margin-bottom: 0.5rem;
+          text-transform: capitalize;
+          color: #000000;
+         
+        }
+        .pokemon-info {
+          font-size: clamp(12px, 1.8vw, 22px);
+          color:black;
+          font-family: 'Montserrat', Arial, sans-serif;
+          text-shadow: 0 1px 2px #3b4cca88;
+        }
+        .pokemon-types {
+          display: flex;
+          gap: 0.5rem;
+          margin-bottom: 0.5rem;
+          font-size: clamp(12px, 1.8vw, 22px);
+        }
+        .pokemon-type {
+          background: #fff;
+          border-radius: 8px;
+          padding: 0.2em 0.7em;
+          font-size: 0.8em;
+          font-weight: 700;
+          text-transform: capitalize;
+          border: 2px solid #3b4cca;
+          color: #3b4cca;
+          box-shadow: 0 1px 4px #ffcb0555;
+          font-family: 'Montserrat', Arial, sans-serif;
+        }
+        .pokemon-moves {
+          color: #000000;
+          display: flex;
+          align-items: center;
+          flex-direction: column;
+          font-size: 0.8em;
+        }
+        .pokemon-moves ul {
+          font-size: clamp(10px, 1vw, 16px);
+          margin: 0;
+          display: flex;
+          flex-direction: column;
+          text-align: center;
+        }
+        .pokemon-moves li {
+          font-size: clamp(10px, 1vw, 16px);
+        }
+        .battle-btn {
+          margin-top: 2.2rem;
+          padding: 0.9rem 2.5rem;
+          font-size: clamp(14px, 1.3rem, 24px);
+          font-family: 'Press Start 2P', 'Montserrat', Arial, sans-serif;
+          font-weight: bold;
+          background: linear-gradient(90deg, #ff0000 0%, #ffcb05 100%);
+          color: #fff;
+          border: 3px solid #3b4cca;
+          border-radius: 16px;
+          cursor: pointer;
+          transition: background 0.2s, box-shadow 0.2s;
+          box-shadow: 0 2px 8px #3b4cca44;
+          letter-spacing: 1px;
+          text-shadow: 1px 2px 0 #3b4cca, 0 0 8px #fff;
+        }
+        .battle-btn:disabled {
+          background: #aaa;
+          color: #fff;
+          border-color: #888;
+          cursor: not-allowed;
+          box-shadow: none;
+        }
+        .result-message {
+          max-width: clamp(200px, 80vw, 900px);
+          margin-top: 2.2rem;
+          font-size: clamp(16px, 1.5rem, 28px);
+          font-family: 'Press Start 2P', 'Montserrat', Arial, sans-serif;
+          font-weight: bold;
+          color: #ff0000;
+          text-shadow: 1px 2px 0 #ffcb05, 0 0 8px #fff;
+          text-align: center;
+        }
+        .player-label {
+          font-size: clamp(12px, 1.1rem, 20px);
+          font-family: 'Press Start 2P', 'Montserrat', Arial, sans-serif;
+          font-weight: bold;
+          margin-bottom: 0.5rem;
+          color: #3b4cca;
+          text-shadow: 1px 2px 0 #ffcb05, 0 0 8px #fff;
+          letter-spacing: 1px;
+        }
+        .player-name-input {
+          margin-bottom: 0.5rem;
+          padding: 0.4rem 0.7rem;
+          font-size: clamp(12px, 1.1rem, 20px);
+          border-radius: 8px;
+          border: 2px solid #3b4cca;
+          width: 90%;
+          box-sizing: border-box;
+          font-family: 'Montserrat', Arial, sans-serif;
+          background: #ffffff77;
+          color: #3b4cca;
+          font-weight: bold;
+          outline: none;
+          transition: border 0.2s;
+        }
+        .player-name-input:focus {
+          border: 2px solid #ffcb05;
+        }
+        .stat-select-container {
+          margin-top: 1.5rem;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          z-index: 1;
+        }
+        .stat-select-label {
+          font-size: clamp(12px, 1.1rem, 20px);
+          font-family: 'Press Start 2P', 'Montserrat', Arial, sans-serif;
+          font-weight: 500;
+          margin-bottom: 0.2rem;
+          color: #3b4cca;
+          text-shadow: 1px 2px 0 #ffcb05, 0 0 8px #fff;
+        }
+        .stat-btns {
+          width: 80%;
+          display: flex;
+          flex-wrap: wrap;
+          gap: clamp(8px, 1.2rem, 24px);
+          margin-top: 0.3rem;
+          justify-content: center;
+        }
+        .stat-btn {
+          font-size: clamp(14px, 1.4rem, 20px);
+          padding: 0.5rem 1.5rem;
+          border-radius: 10px;
+          border: 2px solid #3b4cca;
+          background: linear-gradient(90deg, #e2b70c 0%, #fff 100%);
+          color: #3b4cca;
+          font-weight: bold;
+          font-family: 'Press Start 2P', 'Montserrat', Arial, sans-serif;
+          cursor: pointer;
+          transition: background 0.2s, color 0.2s, border 0.2s, box-shadow 0.2s;
+          box-shadow: 0 1px 4px #3b4cca33;
+          letter-spacing: 1px;
+        }
+        .stat-btn.selected, .stat-btn:active {
+          background: linear-gradient(90deg, #3b4cca 0%, #ffcb05 100%);
+          color: #fff;
+          border-color: #ffcb05;
+          box-shadow: 0 2px 8px #ffcb0555;
+        }
+        .stat-btn:disabled {
+          background: #eee;
+          color: #aaa;
+          border-color: #eee;
+          cursor: not-allowed;
+          box-shadow: none;
+        }
+        .choose-btn {
+          padding: 0.5rem 1rem;
+          border-radius: 10px;
+          border: 2px solid #3b4cca;
+          font-weight: bold;
+          font-family: 'Press Start 2P', 'Montserrat', Arial, sans-serif;
+          cursor: pointer;
+          transition: background 0.2s, color 0.2s, border 0.2s, box-shadow 0.2s;
+          background: #eee;
+          color: #aaa;
+          font-size: clamp(8px, 0.8rem, 16px);
+          letter-spacing: 1px;
+          box-shadow: 0 1px 4px #3b4cca33;
+        }
+        .choose-btn.enabled {
+          background: linear-gradient(90deg, #3b4cca 0%, #ffcb05 100%);
+          color: #fff;
+          border-color: #ffcb05;
+          box-shadow: 0 2px 8px #ffcb0555;
+        }
+        .choose-btn:disabled {
+          background: #eee !important;
+          color: #aaa !important;
+          border-color: #eee !important;
+          cursor: not-allowed;
+          box-shadow: none;
+        }
+        .choose-btn.enabled:after {
+          content: "";
+          display: inline-block;
+          vertical-align: middle;
+          margin-left: 0.7em;
+          background: url('https://raw.githubusercontent.com/PokeAPI/media/master/logo/pokeball.png') no-repeat center/contain;
+        }
+        .scoreboard,
+        .stat-select-label,
+        .stat-btn,
+        .battle-btn,
+        .choose-btn,
+        .player-label,
+        .player-name-input,
+        .result-message {
+          font-size: clamp(12px, 2vw, 18px);
+        }
+
+        footer{
+         position:relative;
+                   left: 0;
+          bottom: 0;
+          right: 0;
+          width: 100%;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          gap: 5px;
+          padding: 1.5rem 0 0 0;
+          flex-direction: column;
+          opacity: 0.93;
+          z-index: 10;
+        }
+
+        footer a{
+        width: clamp(20px, 7vw, 40px);
+        aspect-ratio: 1/1;
+        }
+
+        #pokeimg2{
+          position: relative;
+          width: 100%;
+          height: 100%;
+        }
+        /* --- END MOBILE RESPONSIVE STYLES --- */
+    </style>
+</head>
+<body>
+  <!-- Preloader -->
+  <div id="preloader">
+    <div class="preloader-text">Loading...</div>
+  </div>
+  <div class="logo"> <img src="images/head.png" alt=""></div>
+  <div class="bglogo"> <img src="images/default.png" alt=""></div>
+    <div class="game-container">
+      <div class="scoreboard">
+        <span id="score-p1">Player 1: 0</span>
+        <span id="score-p2">Player 2: 0</span>
+      </div>
+      <div class="cards-container">
+        <div class="maindiv">
+          <input class="player-name-input" id="player1-name-input" type="text" placeholder="Enter Player 1 Name" maxlength="20" autocomplete="off">
+          <div class="player-label" id="player1-label">Player 1</div>
+          <div class="flip-card" data-player="1">
+            <div class="flip-card-inner">  
+              <div class="flip-card-front">
+                <img  src="images/bg.jpg" alt="random card">
+              </div>
+              <div class="flip-card-back">
+                <span>Loading...</span>
+              </div>
+            </div>
+          </div>
+          <div style="margin-top:1rem;">
+            <button class="choose-btn" data-player="1">Get Pokémon</button>
+          </div>
+        </div>
+        <div>
+          <input class="player-name-input" id="player2-name-input" type="text" placeholder="Enter Player 2 Name" maxlength="20" autocomplete="off">
+          <div class="player-label" id="player2-label">Player 2</div>
+          <div class="flip-card" data-player="2">
+            <div class="flip-card-inner">
+              <div class="flip-card-front">
+                <img src="images/bg.jpg" alt="random card">
+              </div>
+              <div class="flip-card-back">
+                <span>Loading...</span>
+              </div>
+            </div>
+          </div>
+          <div style="margin-top:1rem;">
+            <button class="choose-btn" data-player="2">Get Pokémon</button>
+          </div>
+        </div>
+      </div>
+      <div class="stat-select-container" id="common-stat-select-container">
+        <label class="stat-select-label">Choose stat to battle:</label>
+        <div class="stat-btns">
+          <button class="stat-btn" data-stat="hp" id="stat-btn-hp">HP</button>
+          <button class="stat-btn" data-stat="attack" id="stat-btn-attack">Attack</button>
+          <button class="stat-btn" data-stat="defense" id="stat-btn-defense">Defense</button>
+          <button class="stat-btn" data-stat="speed" id="stat-btn-speed">Speed</button>
+          <button class="stat-btn" data-stat="exp" id="stat-btn-exp">Exp</button>
+        </div>  
+        <button class="battle-btn" id="battle-btn" disabled>Battle!</button>
+      <div class="result-message" id="result-message"></div>
+      </div>
+    </div>
+  
+    </body>
+      <footer>
+      <div style="display:flex;gap:2rem;align-items:center;">
+        <a href="https://github.com/ashuulape" target="_blank" rel="noopener" title="GitHub" style="color:#ffffff;font-size:auto;text-decoration:none; filter: invert();">
+          <svg  viewBox="0 0 24 24" fill="#24292f" xmlns="http://www.w3.org/2000/svg" style="vertical-align:middle;">
+            <path d="M12 2C6.477 2 2 6.484 2 12.021c0 4.428 2.865 8.184 6.839 9.504.5.092.682-.217.682-.483 0-.237-.009-.868-.014-1.703-2.782.605-3.369-1.342-3.369-1.342-.454-1.154-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.004.07 1.532 1.032 1.532 1.032.892 1.53 2.341 1.088 2.91.832.091-.647.35-1.088.636-1.339-2.221-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.025A9.564 9.564 0 0 1 12 6.844c.85.004 1.705.115 2.504.337 1.909-1.295 2.748-1.025 2.748-1.025.546 1.378.202 2.397.1 2.65.64.7 1.028 1.595 1.028 2.688 0 3.847-2.337 4.695-4.566 4.944.36.31.68.921.68 1.857 0 1.34-.012 2.422-.012 2.753 0 .268.18.579.688.481C19.138 20.2 22 16.447 22 12.021 22 6.484 17.523 2 12 2z"/>
+          </svg>
+        </a>
+        <a href="https://www.linkedin.com/in/ashutosh-ulape-6b43a4325/" target="_blank" rel="noopener" title="LinkedIn" style="color:#0077b5;font-size:auto;text-decoration:none;">
+          <svg viewBox="0 0 24 24" fill="#0077b5" xmlns="http://www.w3.org/2000/svg" style="vertical-align:middle;">
+            <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.761 0 5-2.239 5-5v-14c0-2.761-2.239-5-5-5zm-11 19h-3v-10h3v10zm-1.5-11.268c-.966 0-1.75-.784-1.75-1.75s.784-1.75 1.75-1.75 1.75.784 1.75 1.75-.784 1.75-1.75 1.75zm13.5 11.268h-3v-5.604c0-1.337-.025-3.063-1.868-3.063-1.868 0-2.154 1.459-2.154 2.967v5.7h-3v-10h2.881v1.367h.041c.401-.761 1.381-1.563 2.844-1.563 3.042 0 3.604 2.002 3.604 4.604v5.592z"/>
+          </svg>
+        </a>
+        <a href="mailto:ashuulape@gmail.com" target="_blank" rel="noopener" title="Gmail" style="color:#ea4335;font-size:auto;text-decoration:none;">
+          <svg  viewBox="0 0 24 24" fill="#ea4335" xmlns="http://www.w3.org/2000/svg" style="vertical-align:middle;">
+            <path d="M12 13.065L2.4 6.6V18c0 1.104.896 2 2 2h15.2c1.104 0 2-.896 2-2V6.6l-9.6 6.465zm9.6-9.065H2.4c-1.104 0-2 .896-2 2v.217l11.6 7.823 11.6-7.823V6c0-1.104-.896-2-2-2z"/>
+          </svg>
+        </a>
+      </div>
+      <div style="font-size:0.95rem;color:#444;letter-spacing:0.5px;">
+       created by @ashuulape
+      </div>
+    </footer>
+    <script>
+      // --- Preloader hide logic ---
+      window.addEventListener('load', function() {
+        var preloader = document.getElementById('preloader');
+        if (preloader) {
+          preloader.style.opacity = '0';
+          setTimeout(function() {
+            preloader.style.display = 'none';
+          }, 350);
+        }
+      });
+      // --- Core state ---
+      let playerData = {
+        1: { pokemon: null, loaded: false, name: "Player 1", stat: "hp" },
+        2: { pokemon: null, loaded: false, name: "Player 2", stat: "hp" }
+      };
+      let scores = { 1: 0, 2: 0 };
+
+      let statChooser = 1;
+      let firstGetPokemon = null;
+      let statChosenThisRound = false;
+
+      // Utility: get random Pokémon id
+      function getRandomPokemonId() {
+        return Math.floor(Math.random() * 1025) + 1;
+      }
+
+      // Fetch Pokémon data and moves
+      async function fetchPokemonDataById(id) {
+        const res = await fetch(`https://pokeapi.co/api/v2/pokemon/${id}`);
+        if (!res.ok) throw new Error('Failed to fetch');
+        const pokemon = await res.json();
+
+        // Get up to 3 unique moves (prefer level-up)
+        
+        let moveEntries = pokemon.moves.filter(m => m.version_group_details.some(vgd => vgd.move_learn_method.name === "level-up"));
+        if (moveEntries.length < 2) moveEntries = pokemon.moves;
+        moveEntries = moveEntries.slice();
+        for (let i = moveEntries.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [moveEntries[i], moveEntries[j]] = [moveEntries[j], moveEntries[i]];
+        }
+        moveEntries = moveEntries.slice(0, 2);
+
+        // Fetch move details
+        const moveDetails = await Promise.all(moveEntries.map(async m => {
+          try {
+            const moveRes = await fetch(m.move.url);
+            if (!moveRes.ok) return null;
+            const moveData = await moveRes.json();
+            return {
+              name: moveData.name,
+              type: moveData.type.name,
+              power: moveData.power,
+              accuracy: moveData.accuracy,
+              damage_class: moveData.damage_class.name,
+              pp: moveData.pp
+            };
+          } catch {
+            return null;
+          }
+        }));
+
+        pokemon._movesDetailed = moveDetails.filter(Boolean);
+        return pokemon;
+      }
+
+      // Type color mapping
+      const typeBackgrounds = {
+        normal:    "#A8A77A",
+        fire:      "linear-gradient(90deg, #F08030 60%, #F8D030 100%)",
+        water:     "linear-gradient(90deg, #6890F0 60%, #98D8D8 100%)",
+        electric:  "linear-gradient(90deg, #F8D030 60%, #F5AC78 100%)",
+        grass:     "linear-gradient(90deg, #78C850 60%, #A7DB8D 100%)",
+        ice:       "linear-gradient(90deg, #98D8D8 60%, #BCE6E6 100%)",
+        fighting:  "linear-gradient(90deg, #C03028 60%, #F08030 100%)",
+        poison:    "linear-gradient(90deg, #A040A0 60%, #C183C1 100%)",
+        ground:    "linear-gradient(90deg, #E0C068 60%, #F8D030 100%)",
+        flying:    "linear-gradient(90deg, #A890F0 60%, #C6B7F5 100%)",
+        psychic:   "linear-gradient(90deg, #F85888 60%, #F8B8B8 100%)",
+        bug:       "linear-gradient(90deg, #A8B820 60%, #C6D16E 100%)",
+        rock:      "linear-gradient(90deg, #B8A038 60%, #D1C17D 100%)",
+        ghost:     "linear-gradient(90deg, #705898 60%, #A292BC 100%)",
+        dragon:    "linear-gradient(90deg, #7038F8 60%, #B8A0F8 100%)",
+        dark:      "linear-gradient(90deg, #705848 60%, #A29288 100%)",
+        steel:     "linear-gradient(90deg, #B8B8D0 60%, #D1D1E0 100%)",
+        fairy:     "linear-gradient(90deg, #EE99AC 60%, #F4BDC9 100%)"
+      };
+
+      // Format move name
+      function formatMoveName(name) {
+        return name.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+      }
+
+      // Create card back HTML
+      function createPokemonCardBack(pokemon) {
+        const types = pokemon.types.map(t => `<span class="pokemon-type">${t.type.name}</span>`).join('');
+        const typeNames = pokemon.types.map(t => t.type.name).join(',');
+        let movesHtml = '';
+        if (pokemon._movesDetailed && pokemon._movesDetailed.length > 0) {
+          movesHtml = `
+            <div class="pokemon-moves" style="text-align:start;">
+              <b>Attacks</b>
+              <ul style="padding-left:1.2em;">
+                ${pokemon._movesDetailed.map(m => `
+                  <li>
+                    <span style="font-weight:bold;">${formatMoveName(m.name)}</span>
+                    <span style="color:#404060;">[${m.type}]</span>
+                   
+                  </li>
+                `).join('')}
+              </ul>
+            </div>
+          `;
+        } else {
+          movesHtml = `<div class="pokemon-moves" ><b>Attacks:</b> <span style="color:#aaa;">No data</span></div>`;
+        }
+        // Use dream_world sprite if available, else fallback to front_default, else fallback to null
+        let imgSrc = (pokemon.sprites.other && pokemon.sprites.other.dream_world && pokemon.sprites.other.dream_world.front_default)
+          ? pokemon.sprites.other.dream_world.front_default
+          : (pokemon.sprites.front_default ? pokemon.sprites.front_default : null);
+        // If imgSrc is null, fallback to a placeholder image
+        if (!imgSrc) imgSrc = "images/bg.jpg";
+        return `
+          <div class="exp-circle" title="Base Experience"><span style="font-size: clamp(3px, 0.7vw, 10px);">exp</span>${pokemon.base_experience ?? "?"}</div>
+          <div class="pokeimg" id="pokeimg" data-types="${typeNames}">
+         
+            <img class="pokemon-img" src="${imgSrc}" alt="${pokemon.name}">
+             <div class="pokeimg" id="pokeimg2"></div>
+          </div>
+            <div class="pokemon-name">${pokemon.name}</div>
+            <div class="pokemon-types">${types}</div> 
+            <div class="info">
+              <div class="pokemon-info"><b style="color: #404060">HP:</b> ${pokemon.stats.find(s=>s.stat.name==='hp').base_stat}</div>
+              <div class="pokemon-info"><b style="color: #404060">Attack:</b> ${pokemon.stats.find(s=>s.stat.name==='attack').base_stat}</div>
+              <div class="pokemon-info"><b style="color: #404060">Defense:</b> ${pokemon.stats.find(s=>s.stat.name==='defense').base_stat}</div>
+              <div class="pokemon-info"><b style="color: #404060">Speed:</b> ${pokemon.stats.find(s=>s.stat.name==='speed').base_stat}</div>
+            </div>
+            ${movesHtml}
+        `;
+      }
+
+      // Set pokeimg background
+      function setPokeimgBackground(pokeimgDiv, types) {
+        if (!pokeimgDiv) return;
+        let bg;
+        if (types.length === 1) {
+          bg = typeBackgrounds[types[0]] || "#eee";
+        } else if (types.length > 1) {
+          const t1 = typeBackgrounds[types[0]] || "#eee";
+          const t2 = typeBackgrounds[types[1]] || "#fff";
+          if (t1.startsWith("linear-gradient") && t2.startsWith("linear-gradient")) {
+            bg = t1;
+          } else if (t1.startsWith("linear-gradient")) {
+            bg = t1;
+          } else if (t2.startsWith("linear-gradient")) {
+            bg = t2;
+          } else {
+            bg = `linear-gradient(90deg, ${t1} 60%, ${t2} 100%)`;
+          }
+        } else {
+          bg = "#eee";
+        }
+        pokeimgDiv.style.background = bg;
+      }
+      function setPokeimgBackground(pokeimg2Div, types) {
+        if (!pokeimg2Div) return;
+        let bg;
+        if (types.length === 1) {
+          bg = typeBackgrounds[types[0]] || "#eee";
+        } else if (types.length > 1) {
+          const t1 = typeBackgrounds[types[0]] || "#eee";
+          const t2 = typeBackgrounds[types[1]] || "#fff";
+          if (t1.startsWith("linear-gradient") && t2.startsWith("linear-gradient")) {
+            bg = t1;
+          } else if (t1.startsWith("linear-gradient")) {
+            bg = t1;
+          } else if (t2.startsWith("linear-gradient")) {
+            bg = t2;
+          } else {
+            bg = `linear-gradient(90deg, ${t1} 60%, ${t2} 100%)`;
+          }
+        } else {
+          bg = "#eee";
+        }
+        pokeimg2Div.style.background = bg;
+      }
+/*
+      // Set .flip-card-back background based on type, but darker
+      function setFlipCardBackBackground(backDiv, types) {
+        if (!backDiv) return;
+        function darken(hex, amount = 0.35) {
+          let c = hex.replace('#','');
+          if (c.length === 3) c = c.split('').map(x=>x+x).join('');
+          let r = parseInt(c.substring(0,2),16);
+          let g = parseInt(c.substring(2,4),16);
+          let b = parseInt(c.substring(4,6),16);
+          r = Math.floor(r * (1-amount));
+          g = Math.floor(g * (1-amount));
+          b = Math.floor(b * (1-amount));
+          return `#${r.toString(16).padStart(2,'0')}${g.toString(16).padStart(2,'0')}${b.toString(16).padStart(2,'0')}`;
+        }
+        function darkenGradient(grad, amount = 0.35) {
+          return grad.replace(/#([0-9a-fA-F]{6})/g, (m) => darken(m, amount));
+        }
+        let bg;
+        if (types.length === 1) {
+          let base = typeBackgrounds[types[0]] || "#eee";
+          if (base.startsWith("linear-gradient")) {
+            bg = darkenGradient(base, 0.35);
+          } else {
+            bg = darken(base, 0.35);
+          }
+        } else if (types.length > 1) {
+          const t1 = typeBackgrounds[types[0]] || "#eee";
+          const t2 = typeBackgrounds[types[1]] || "#fff";
+          let grad;
+          if (t1.startsWith("linear-gradient") && t2.startsWith("linear-gradient")) {
+            grad = t1;
+          } else if (t1.startsWith("linear-gradient")) {
+            grad = t1;
+          } else if (t2.startsWith("linear-gradient")) {
+            grad = t2;
+          } else {
+            grad = `linear-gradient(90deg, ${t1} 60%, ${t2} 100%)`;
+          }
+          if (grad.startsWith("linear-gradient")) {
+            bg = darkenGradient(grad, 0.35);
+          } else {
+            bg = darken(grad, 0.35);
+          }
+        } else {
+          bg = "#bbb";
+        }
+        backDiv.style.background = bg;
+      }
+*/
+      // Scoreboard
+      function updateScoreboard() {
+        document.getElementById('score-p1').textContent = `${playerData[1].name}: ${scores[1]}`;
+        document.getElementById('score-p2').textContent = `${playerData[2].name}: ${scores[2]}`;
+      }
+
+      function canBattle() {
+        return playerData[1].loaded && playerData[2].loaded;
+      }
+
+      function resetResult() {
+        document.getElementById('result-message').textContent = '';
+      }
+
+      // Player name input
+      function setupPlayerNameInput(playerNum) {
+        const input = document.getElementById(`player${playerNum}-name-input`);
+        const label = document.getElementById(`player${playerNum}-label`);
+        input.addEventListener('input', function() {
+          let name = input.value.trim() || `Player ${playerNum}`;
+          playerData[playerNum].name = name;
+          label.textContent = name;
+          updateScoreboard();
+        });
+      }
+      setupPlayerNameInput(1);
+      setupPlayerNameInput(2);
+
+      // Stat button UI
+      function updateStatBtnUI() {
+        const statBtns = document.querySelectorAll('.stat-btn');
+        statBtns.forEach(btn => {
+          btn.disabled = !statChooserCanChooseStat();
+          btn.classList.toggle('selected', btn.getAttribute('data-stat') === playerData[1].stat);
+        });
+        if (statChosenThisRound) {
+          statBtns.forEach(btn => btn.disabled = true);
+        }
+      }
+
+      function statChooserCanChooseStat() {
+        return playerData[statChooser].loaded && !statChosenThisRound;
+      }
+
+      function setupStatBtnEvents() {
+        document.querySelectorAll('.stat-btn').forEach(btn => {
+          btn.addEventListener('click', function() {
+            if (!statChooserCanChooseStat()) return;
+            const stat = btn.getAttribute('data-stat');
+            playerData[1].stat = stat;
+            playerData[2].stat = stat;
+            statChosenThisRound = true;
+            updateStatBtnUI();
+            updateChooseBtnsForStatChooser();
+          });
+        });
+      }
+      setupStatBtnEvents();
+
+      // Enable/disable choose button
+      function setChooseBtnEnabled(player, enabled) {
+        const btn = document.querySelector(`.choose-btn[data-player="${player}"]`);
+        if (btn) {
+          btn.disabled = !enabled;
+          if (enabled) {
+            btn.classList.add('enabled');
+          } else {
+            btn.classList.remove('enabled');
+          }
+        }
+      }
+
+      function updateChooseBtnsForStatChooser() {
+        if (!statChosenThisRound) {
+          setChooseBtnEnabled(statChooser, !playerData[statChooser].loaded);
+          setChooseBtnEnabled(statChooser === 1 ? 2 : 1, false);
+        } else {
+          setChooseBtnEnabled(1, !playerData[1].loaded);
+          setChooseBtnEnabled(2, !playerData[2].loaded);
+        }
+      }
+
+      setChooseBtnEnabled(1, true);
+      setChooseBtnEnabled(2, true);
+
+      // Prepare new round
+      function prepareNewRound(nextStatChooser) {
+        playerData[1].loaded = false;
+        playerData[2].loaded = false;
+        playerData[1].pokemon = null;
+        playerData[2].pokemon = null;
+        statChooser = nextStatChooser;
+        firstGetPokemon = null;
+        statChosenThisRound = false;
+        setChooseBtnEnabled(statChooser, true);
+        setChooseBtnEnabled(statChooser === 1 ? 2 : 1, false);
+        document.getElementById('battle-btn').disabled = true;
+        playerData[1].stat = "hp";
+        playerData[2].stat = "hp";
+        updateStatBtnUI();
+        document.querySelectorAll('.flip-card').forEach(card => {
+          card.classList.remove('flipped');
+          const back = card.querySelector('.flip-card-back');
+          back.innerHTML = '<span>Loading...</span>';
+          back.style.background = "";
+        });
+      }
+
+      playerData[1].stat = "hp";
+      playerData[2].stat = "hp";
+      updateStatBtnUI();
+
+      // --- REWRITE: By clicking Get Pokémon, run fetch, then flip card ---
+      document.querySelectorAll('.choose-btn').forEach(btn => {
+        btn.addEventListener('click', async function() {
+          const player = Number(this.getAttribute('data-player'));
+          if (playerData[player].loaded) return;
+
+          if (firstGetPokemon === null) {
+            firstGetPokemon = player;
+            statChooser = player;
+            statChosenThisRound = false;
+            updateStatBtnUI();
+            updateChooseBtnsForStatChooser();
+          }
+
+          if (player !== statChooser && !statChosenThisRound) {
+            document.getElementById('result-message').textContent = `${playerData[statChooser].name} must choose a stat before you can get a Pokémon.`;
+            return;
+          }
+
+          const card = document.querySelector(`.flip-card[data-player="${player}"]`);
+          const inner = card.querySelector('.flip-card-inner');
+          const back = card.querySelector('.flip-card-back');
+          back.innerHTML = '<span>Loading...</span>';
+          setChooseBtnEnabled(player, false);
+
+          // --- Fetch data first, then flip card ---
+          try {
+            let data = null;
+            for (let i = 0; i < 5; i++) {
+              const id = getRandomPokemonId();
+              data = await fetchPokemonDataById(id);
+              // Use dream_world sprite if available, else fallback to front_default
+              const imgSrc = (data.sprites.other && data.sprites.other.dream_world && data.sprites.other.dream_world.front_default)
+                ? data.sprites.other.dream_world.front_default
+                : (data.sprites.front_default ? data.sprites.front_default : null);
+              if (imgSrc) break;
+            }
+            // Use dream_world sprite if available, else fallback to front_default
+            const imgSrc = (data && data.sprites.other && data.sprites.other.dream_world && data.sprites.other.dream_world.front_default)
+              ? data.sprites.other.dream_world.front_default
+              : (data && data.sprites.front_default ? data.sprites.front_default : null);
+            if (!data || !imgSrc) throw new Error('No valid sprite');
+            back.innerHTML = createPokemonCardBack(data);
+            setTimeout(() => {
+              const pokeimgDiv = back.querySelector('#pokeimg');
+              if (pokeimgDiv) {
+                const types = pokeimgDiv.getAttribute('data-types').split(',');
+                setPokeimgBackground(pokeimgDiv, types);
+                setFlipCardBackBackground(back, types);
+              }
+            }, 0);
+            playerData[player].pokemon = data;
+            playerData[player].loaded = true;
+            resetResult();
+            // Now flip the card
+            card.classList.add('flipped');
+          } catch (e) {
+            back.innerHTML = '<span>Failed to load Pokémon.</span>';
+            playerData[player].pokemon = null;
+            playerData[player].loaded = false;
+            setChooseBtnEnabled(player, true);
+            back.style.background = "";
+          }
+          document.getElementById('battle-btn').disabled = !canBattle();
+
+          if (player === statChooser && !statChosenThisRound) {
+            updateStatBtnUI();
+            updateChooseBtnsForStatChooser();
+          } else if (statChosenThisRound) {
+            updateChooseBtnsForStatChooser();
+          }
+        });
+      });
+
+      // Flip card back on click
+      document.querySelectorAll('.flip-card').forEach(card => {
+        card.addEventListener('click', function(e) {
+          const player = Number(card.getAttribute('data-player'));
+          if (playerData[player].loaded && card.classList.contains('flipped')) {
+            card.classList.remove('flipped');
+            playerData[player].loaded = false;
+            playerData[player].pokemon = null;
+            document.getElementById('battle-btn').disabled = true;
+            resetResult();
+            if (firstGetPokemon === player) {
+              firstGetPokemon = null;
+              updateStatBtnUI();
+            }
+            updateChooseBtnsForStatChooser();
+            const back = card.querySelector('.flip-card-back');
+            back.innerHTML = '<span>Loading...</span>';
+            back.style.background = "";
+          }
+        });
+      });
+
+      document.getElementById('battle-btn').addEventListener('click', function() {
+        if (!canBattle()) return;
+        const poke1 = playerData[1].pokemon;
+        const poke2 = playerData[2].pokemon;
+        const stat = playerData[statChooser].stat;
+
+        function getStat(p, stat) {
+          if (stat === "exp") {
+            return p.base_experience ?? 0;
+          }
+          const found = p.stats.find(s => s.stat.name === stat);
+          return found ? found.base_stat : 0;
+        }
+
+        const stat1Value = getStat(poke1, stat);
+        const stat2Value = getStat(poke2, stat);
+
+        let resultMsg = '';
+        let resultmsg2='';
+        let winner = null;
+        if (stat1Value > stat2Value) {
+          resultMsg = `${playerData[1].name}'s ${poke1.name} wins! `
+          resultmsg2=`(${stat.toUpperCase()}: ${stat1Value} vs ${stat2Value}) 🎉`;
+          scores[1]++;
+          winner = 1;
+        } else if (stat2Value > stat1Value) {
+          resultMsg = `${playerData[2].name}'s ${poke2.name} wins!`
+          resultmsg2=`(${stat.toUpperCase()}: ${stat2Value} vs ${stat1Value}) 🎉`;
+          scores[2]++;
+          winner = 2;
+        } else {
+          resultMsg = `It's a tie! (${stat.toUpperCase()}: ${stat1Value} vs ${stat2Value})`;
+          winner = statChooser;
+        }
+        document.getElementById('result-message').innerHTML = `${resultMsg}<br>${resultmsg2}`;
+        updateScoreboard();
+
+        setTimeout(() => {
+          prepareNewRound(winner);
+        }, 900);
+
+        document.querySelectorAll('.flip-card').forEach(card => {
+          card.classList.remove('flipped');
+        });
+      });
+
+      // Button color update
+      function updateChooseBtnColors() {
+        [1,2].forEach(player => {
+          const btn = document.querySelector(`.choose-btn[data-player="${player}"]`);
+          if (btn) {
+            if (!btn.disabled) {
+              btn.classList.add('enabled');
+            } else {
+              btn.classList.remove('enabled');
+            }
+          }
+        });
+      }
+      const origSetChooseBtnEnabled = setChooseBtnEnabled;
+      setChooseBtnEnabled = function(player, enabled) {
+        origSetChooseBtnEnabled(player, enabled);
+        updateChooseBtnColors();
+      };
+      updateChooseBtnColors();
+
+      updateScoreboard();
+      </script>
+</html>
